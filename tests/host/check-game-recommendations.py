@@ -75,11 +75,13 @@ MERGED = {'msfs-2024', 'counter-strike-2', 'breakneck', 'spelunky-2', 'albion-on
           'life-is-strange-remastered', 'life-is-strange-2', 'project-zomboid', 'spiderheck', 'rounds', 'plateup',
           'final-fantasy-tactics-ivalice-chronicles', 'jetboard-joust', 'dead-as-disco', 'tung', 'sekiro-shadows-die-twice', 'stardew-valley',
           'glyphica-typing-survival', 'the-adventures-of-elliot', 'the-escapists-2', 'garrys-mod', 'persona-3-reload'}
+# Portkey's own games (GameRecommendations.portkeyGames): the standard list plus switches.
+PORTKEY = {'hp3-prisoner-of-azkaban'}
 assert set(presets) == {'rdr2-steam', 'rdr2-other', 'gta5e-steam', 'gta5e-other', 'gta5l-steam', 'gta5l-other', 'gta4-steam',
                         'ghost-of-tsushima', 'god-of-war', 'horizon-zero-dawn', 'horizon-forbidden-west', 'ratchet-clank-rift-apart',
                         'crysis-remastered', 'crysis-2-remastered', 'crysis-3-remastered', 'rockstar-launcher', 'rockstar-launcher-setup',
                         'steam-big-picture', 'dark-souls-remastered', 'dark-souls-iii', 'fallout-new-vegas', 'fallout-3', 'black-ops-1', 'black-ops-2', 'borderlands-2',
-                        'standard'} | MERGED, \
+                        'standard'} | MERGED | PORTKEY, \
     sorted(presets)
 assert ('static let all = [rdr2Steam, rdr2Other, gta5EnhancedSteam, gta5EnhancedOther, gta5LegacySteam, gta5LegacyOther, gta4Steam,\n'
         '                      ghostOfTsushima, godOfWar, horizonZeroDawn, horizonForbiddenWest, ratchetClankRiftApart, crysisRemastered,\n'
@@ -167,7 +169,7 @@ for ident, p in presets.items():
         p['tested'], p['fork'] = [line for line in p['lines'][2:] if not line.startswith('#')], []
         continue
     # The Fallout lists are the standard one plus a switch: the games ran with it. Persona 3 Reload's is the list as it ran.
-    if ident in ('standard', 'fallout-new-vegas', 'fallout-3', 'black-ops-1', 'black-ops-2', 'borderlands-2', 'persona-3-reload'):
+    if ident in ('standard', 'fallout-new-vegas', 'fallout-3', 'black-ops-1', 'black-ops-2', 'borderlands-2', 'persona-3-reload') or ident in PORTKEY:
         assert not set(FORK_DEFAULTS) & set(p['lines']), (ident, "the standard list has none of madeira-bcd's defaults")
         p['tested'], p['fork'] = p['lines'][2:], []
         continue
@@ -685,6 +687,10 @@ func id(_ path: String, _ app: Int? = nil, files: [String] = []) -> String {
 let rdr2 = steam + #"\Red Dead Redemption 2"#
 check(id(#"C:\Program Files\Rockstar Games\Launcher\Launcher.exe"#) == "rockstar-launcher", "the publisher launcher in its folder")
 check(id(#"C:\Games\Some Game\Launcher.exe"#) == "none", "another program called Launcher.exe")
+// Portkey: Harry Potter and the Prisoner of Azkaban, a folder copied anywhere.
+check(id(#"C:\Games\Harry Potter 3\Game Files\system\hppoa.exe"#) == "hp3-prisoner-of-azkaban"
+      && id(#"D:\HPPOA\SYSTEM\HPPOA.EXE"#) == "hp3-prisoner-of-azkaban", "the Prisoner of Azkaban's program, any folder, any case")
+check(R.harryPotterPoA.fpsMode == 1 && R.portkeyGames.map(\.id) == ["hp3-prisoner-of-azkaban"], "Portkey's games")
 check(id(#"C:\users\a\Downloads\Rockstar-Games-Launcher.exe"#) == "rockstar-launcher-setup", "the launcher's installer")
 check(id(rdr2, 1174180) == "rdr2-steam", "RDR2 by its App ID")
 check(id(rdr2) == "rdr2-steam", "RDR2 by its Steam folder")
@@ -804,7 +810,7 @@ check(id(steam + #"\GarrysMod"#, 4000) == "garrys-mod" && id(steam + #"\GarrysMo
       "Garry's Mod by App ID and folder (either branch) and by its 64-bit program")
 check(id(steam + #"\P3R"#, 2161700) == "persona-3-reload" && id(steam + #"\P3R\P3R\Binaries\Win64\P3R.exe"#) == "persona-3-reload",
       "Persona 3 Reload by App ID, folder and program")
-check(R.steamTitles.count == 52 && R.all.count == 78, "52 merged titles, 78 lists")
+check(R.steamTitles.count == 52 && R.all.count == 78 + R.portkeyGames.count, "52 merged titles, 78 lists plus Portkey's games")
 check(id(#"C:\Games\Foo\foo.exe"#) == "none" && id(steam + #"\Portal 2"#, 620) == "none", "other games")
 check(id("") == "none" && id("C:\\") == "none", "no path")
 print("PASS: Steam games by App ID or steamapps\\common folder, GTA V Enhanced and RDR2 inside and outside Steam, GoT, GoW, the Horizon games, Rift Apart and the three Crysis Remastered games by their programs, GTA V Legacy outside Steam, the 51 merged Steam titles, others none")

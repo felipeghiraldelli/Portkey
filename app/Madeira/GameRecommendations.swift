@@ -1098,6 +1098,33 @@ enum GameRecommendations {
     /// that reserves, releases and reserves again inside the same range never gets it
     /// back: Madeira Dock spun on "Loading Steam" before Thumper. The game lists that
     /// were tested with those defaults keep them. No switches.
+    // MARK: Portkey's games
+
+    /// Portkey (this fork): the games it is made for, each recognised by its own
+    /// program wherever its folder was copied. They are kept apart from Madeira's
+    /// lists so that merging Madeira's changes touches as little as possible.
+    static let portkeyGames = [harryPotterPoA]
+
+    /// Harry Potter and the Prisoner of Azkaban (PC, 2004): a 32-bit Unreal Engine 2
+    /// game whose program is system\hppoa.exe, copied as a folder (no installer).
+    /// Its renderer is chosen in system\hppoa.ini (made from Default.ini on the first
+    /// start), [Engine.Engine] RenderDevice:
+    ///   D3DDrv.D3DRenderDevice       Direct3D 8 (the default): Wine's d3d8 on
+    ///                                wined3d, which draws through OpenGL (Zink on
+    ///                                MoltenVK); see docs/BUILDING.md, step 6b
+    ///   OpenGLDrv.OpenGLRenderDevice the game's own OpenGL renderer, same OpenGL path
+    ///   PixoDrv.PixoRenderDevice     Pixomatic, drawn by the CPU (the fallback)
+    /// It ships its own Bink, OpenAL and msvcr70.dll. Version 1: not tested on a
+    /// device yet; 60 FPS, as the game's movement was tuned on PCs of its time.
+    static let harryPotterPoA = GameRecommendation(
+        id: "hp3-prisoner-of-azkaban", title: "Harry Potter and the Prisoner of Azkaban", version: 1,
+        config: """
+        # Madeira's recommended settings for Harry Potter and the Prisoner of Azkaban (Portkey; not tested yet).
+        # Reset to Recommended, at the bottom of the game's settings, brings them back.
+        env.MADEIRA_EC_HOOK_TRACE = 0
+        """,
+        fpsMode: 1)
+
     static let standard = GameRecommendation(
         id: "standard", title: "games without a list of their own", version: 3,
         config: """
@@ -1241,6 +1268,7 @@ enum GameRecommendations {
                       crysis2Remastered, crysis3Remastered, rockstarLauncher, rockstarLauncherSetup, steamBigPicture,
                       darkSoulsRemastered, darkSoulsIII, falloutNewVegas, fallout3, blackOps1, blackOps2, borderlands2, standard]
         + steamTitles.map(\.list)
+        + portkeyGames
 
     // MARK: Recognising a game
 
@@ -1356,6 +1384,9 @@ enum GameRecommendations {
             return crysis2Remastered
         case "crysis3remastered.exe":
             return crysis3Remastered
+        case "hppoa.exe":
+            // Portkey: Harry Potter and the Prisoner of Azkaban's program.
+            return harryPotterPoA
         case "launcher.exe" where Array(parts.dropLast().suffix(2)) == ["rockstar games", "launcher"]:
             // The Rockstar Games Launcher outside Steam; another publisher's Launcher.exe gets nothing here.
             return rockstarLauncher
