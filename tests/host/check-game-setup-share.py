@@ -5,7 +5,7 @@ A game's setup (entry fields, its config file, launch switches, settings files) 
 .madeirasetup file or one line of text, applied on another device in one tap.
 
 Source checks (every host): the buttons are in Game details, the file is in the project,
-Madeira opens .madeirasetup files and madeira://setup links.
+Madeira opens .madeirasetup files and portkey://setup links.
 
 Swift fixture (macOS CI with --require-swift; skipped without a compiler): the part of
 GameSetupShare.swift above "MARK: Views" on synthetic setups.
@@ -43,7 +43,7 @@ check('DisclosureGroup("Config lines")' in source and 'setup.iniPlaces' in sourc
 check('GameSetupShareSheet(entry: entry)' in library and 'pending.setup.apply(to: &entry' in library,
       'the buttons open the share sheet and apply into the open entry')
 check('.modifier(GameSetupInboxPresenter())' in library, 'the library asks which game gets an opened setup')
-check('GameSetupInbox.shared.handle(url)' in madeira_app, 'opened files and madeira://setup links reach the inbox')
+check('GameSetupInbox.shared.handle(url)' in madeira_app, 'opened files and portkey://setup links reach the inbox')
 check(project.count('A1009C01 /* GameSetupShare.swift in Sources */') == 2 and
       project.count('A2009C01 /* GameSetupShare.swift */') == 3, 'GameSetupShare.swift is in the app target')
 types = [t for d in info.get('UTExportedTypeDeclarations', []) if d.get('UTTypeIdentifier') == 'app.madeira.setup'
@@ -89,7 +89,7 @@ print("round=\(back.title)|\(back.steamAppID!)|\(back.program!)|\(keys(back.entr
 let line = "look: " + (try! setup.text()) + " (works on build 58)"
 let fromText = try! GameSetup(text: line)
 print("text=\(fromText.title)|\(fromText.iniFiles.count)|\(fromText.entry.count == shared.count)")
-let link = "madeira://setup?d=" + (try! setup.text()).dropFirst(GameSetup.textPrefix.count)
+let link = "portkey://setup?d=" + (try! setup.text()).dropFirst(GameSetup.textPrefix.count)
 print("link=\((try? GameSetup(text: link))?.title ?? "nil")")
 print("contents=" + setup.contents.joined(separator: ","))
 let places = GameSetup(title: "T", entry: [:], config: "", switches: [:],
@@ -136,7 +136,7 @@ else:
         check(out['round'] == 'Fallout: New Vegas|22380|falloutnv.exe|arguments,controllerMode,controls,fpsMode,metalFXUpscale,resolution,steamProgram|30|avx,nvidia|true',
               'a setup file reads back whole (byte-exact settings files)')
         check(out['text'] == 'Fallout: New Vegas|1|true', 'the text form is found inside a chat message')
-        check(out['link'] == 'Fallout: New Vegas', 'a madeira://setup link reads too')
+        check(out['link'] == 'Fallout: New Vegas', 'a portkey://setup link reads too')
         check(out['contents'] == '4 game settings,2 config lines,2 launch switches,touch controls and controller,1 settings file',
               'Apply Shared Setup lists what the setup holds')
         check(out['shown'] == 'fence-chain = 6;env.A = 1|Game folder/Data/x.ini;C:\\users\\a\\b.ini',

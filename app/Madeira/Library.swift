@@ -3416,7 +3416,7 @@ struct LibraryView: View {
         } message: { Text(model.error ?? "") }
         // Signing that runs out: the refresh, and the offer when it could not run (SigningRefresh.swift).
         .modifier(SigningRefreshOffer())
-        // A setup opened from Files, a chat or a madeira://setup link (GameSetupShare.swift).
+        // A setup opened from Files, a chat or a portkey://setup link (GameSetupShare.swift).
         .modifier(GameSetupInboxPresenter())
         .fullScreenCover(isPresented: $onboarding.presented) { OnboardingView() }
         .onAppear {

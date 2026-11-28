@@ -73,10 +73,12 @@ jobs:
           test -s dist/Madeira.ipa
           unzip -tq dist/Madeira.ipa
           python3 tools/build/runtime-components.py ipa dist/Madeira.ipa
+      # Portkey: the same IPA, named for this fork.
+      - run: cp dist/Madeira.ipa dist/Portkey.ipa
       - uses: actions/upload-artifact@v4
         with:
-          name: Madeira-ipa
-          path: dist/Madeira.ipa
+          name: Portkey-ipa
+          path: dist/Portkey.ipa
           if-no-files-found: error
           overwrite: true
           compression-level: 0
@@ -400,10 +402,12 @@ jobs:
         with:
           key: ${{ needs.plan.outputs.ipa }}
           path: dist/Madeira.ipa
+      # Portkey: the same IPA, named for this fork.
+      - run: cp dist/Madeira.ipa dist/Portkey.ipa
       - uses: actions/upload-artifact@v4
         with:
-          name: Madeira-ipa
-          path: dist/Madeira.ipa
+          name: Portkey-ipa
+          path: dist/Portkey.ipa
           if-no-files-found: error
           overwrite: true
           compression-level: 0

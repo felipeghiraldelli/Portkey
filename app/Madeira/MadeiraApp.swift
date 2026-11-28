@@ -42,9 +42,9 @@ struct MadeiraApp: App {
                     AchievementWatcher.shared.start()             // unlock banners from Steam's stats files (SteamAchievements.swift)
                     ClaudeHelp.install()                          // the fixes guide beside madeira-log.txt (ClaudeHelp.swift)
                 }
-                // madeira://jit-network/... (the Madeira JIT shortcut returning, JITNetwork.swift),
-                // else a shared game setup (a .madeirasetup file or madeira://setup?d=..., GameSetupShare.swift),
-                // else madeira://play?exe=... (Home Screen shortcuts, SavesAndShortcuts.swift).
+                // portkey://jit-network/... (the Madeira JIT shortcut returning, JITNetwork.swift),
+                // else a shared game setup (a .madeirasetup file or portkey://setup?d=..., GameSetupShare.swift),
+                // else portkey://play?exe=... (Home Screen shortcuts, SavesAndShortcuts.swift).
                 .onOpenURL { url in
                     if JITNetworkShortcut.shared.handle(url) || GameSetupInbox.shared.handle(url) { return }
                     ShortcutRouter.shared.handle(url)
