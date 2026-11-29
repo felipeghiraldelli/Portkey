@@ -28,6 +28,8 @@ python3 "$ROOT/tools/build/runtime-components.py" verify all
 rm -rf "$DERIVED" "$DIST/Payload"
 mkdir -p "$DIST"
 
+# Portkey: PORTKEY_BUILD_NUMBER (CI: the run number) becomes CFBundleVersion, so every
+# published build is newer than the last for SideStore (tools/portkey/make-source.py).
 xcodebuild \
   -project "$ROOT/app/Madeira.xcodeproj" \
   -scheme Madeira \
@@ -39,6 +41,7 @@ xcodebuild \
   CODE_SIGNING_ALLOWED=NO \
   CODE_SIGNING_REQUIRED=NO \
   CODE_SIGN_IDENTITY='' \
+  ${PORTKEY_BUILD_NUMBER:+CURRENT_PROJECT_VERSION="$PORTKEY_BUILD_NUMBER"} \
   build
 
 [[ -d "$APP" ]] || { echo "ERROR: xcodebuild succeeded but Madeira.app is missing" >&2; exit 1; }

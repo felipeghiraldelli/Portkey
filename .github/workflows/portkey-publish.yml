@@ -1,0 +1,82 @@
+name: Publish Portkey
+
+# Portkey: after a successful "Build IPA" run of this repository's main or
+# portkey/* branches, keep its Portkey.ipa as a GitHub release (artifacts expire
+# after 90 days; releases do not) and refresh the SideStore source on the
+# "source" release, so the iPad installs and updates Portkey without a computer:
+#   https://github.com/<owner>/Portkey/releases/download/source/portkey-source.json
+# A run can also be published by hand: Actions > Publish Portkey > Run workflow.
+
+on:
+  workflow_run:
+    workflows: ["Build IPA"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "Build IPA run id to publish"
+        required: true
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: portkey-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    # Only this repository's own pushes and manual runs, never a pull request's build.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event != 'pull_request' &&
+       github.event.workflow_run.head_repository.full_name == github.repository &&
+       (github.event.workflow_run.head_branch == 'main' ||
+        startsWith(github.event.workflow_run.head_branch, 'portkey/')))
+    runs-on: macos-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      RUN_ID: ${{ github.event.workflow_run.id || inputs.run_id }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          sparse-checkout: |
+            tools/portkey
+            app/Madeira/Assets.xcassets/AppIcon.appiconset
+          sparse-checkout-cone-mode: false
+      - name: Download the build's IPA
+        run: |
+          gh run download "$RUN_ID" -R "$REPO" -n Portkey-ipa -D dist
+          test -s dist/Portkey.ipa
+          SHA=$(gh api "repos/$REPO/actions/runs/$RUN_ID" --jq .head_sha)
+          echo "SHA=$SHA" >> "$GITHUB_ENV"
+      - name: Write the SideStore source
+        run: |
+          # The tag is decided after reading the IPA's version and build.
+          read -r VERSION BUILD < <(python3 tools/portkey/make-source.py dist/Portkey.ipa --repo "$REPO" --tag pending --out dist)
+          TAG="portkey-$VERSION-$BUILD"
+          python3 tools/portkey/make-source.py dist/Portkey.ipa --repo "$REPO" --tag "$TAG" --out dist
+          echo "TAG=$TAG" >> "$GITHUB_ENV"; echo "VERSION=$VERSION" >> "$GITHUB_ENV"; echo "BUILD=$BUILD" >> "$GITHUB_ENV"
+          cat dist/portkey-source.json
+      - name: Release the IPA
+        run: |
+          if gh release view "$TAG" -R "$REPO" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/Portkey.ipa -R "$REPO" --clobber
+          else
+            gh release create "$TAG" dist/Portkey.ipa -R "$REPO" --target "$SHA" --latest \
+              --title "Portkey $VERSION ($BUILD)" \
+              --notes "Built by run https://github.com/$REPO/actions/runs/$RUN_ID from $SHA. Install with SideStore: add the source https://github.com/$REPO/releases/download/source/portkey-source.json"
+          fi
+      - name: Refresh the source release
+        run: |
+          cp app/Madeira/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png dist/portkey-icon.png
+          if ! gh release view source -R "$REPO" >/dev/null 2>&1; then
+            gh release create source -R "$REPO" --target "$SHA" --latest=false \
+              --title "SideStore source" \
+              --notes "SideStore/AltStore source for Portkey: https://github.com/$REPO/releases/download/source/portkey-source.json"
+          fi
+          gh release upload source dist/portkey-source.json dist/portkey-icon.png -R "$REPO" --clobber

@@ -397,6 +397,8 @@ jobs:
           path: .runtime-cache
           merge-multiple: true
       - name: Build IPA
+        env:
+          PORTKEY_BUILD_NUMBER: ${{ github.run_number }}
         run: tools/build-ipa.sh
       - uses: actions/cache/save@v4
         with:
