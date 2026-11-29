@@ -51,6 +51,14 @@ jogos e saves. Nada aqui precisa de computador, a não ser onde está escrito.
 |---|---|
 | Harry Potter e o Prisioneiro de Azkaban | `Game Files/system/hppoa.exe` |
 | Harry Potter e o Cálice de Fogo | `Game Files/gof_f.exe` |
+| Harry Potter e a Câmara Secreta | `Harry Potter and the Chamber of Secrets/system/Game.exe` |
+
+**Câmara Secreta (HP2):** além do jogo instalado, a pasta `system` precisa do
+`ddraw.dll`, do `D3DImm.dll` e do `dgVoodoo.conf` do
+[dgVoodoo2](https://github.com/dege-diosg/dgVoodoo2/releases) (pasta `MS/x86` do
+zip), com `OutputAPI = d3d11_fl11_0`, `FullScreenMode = false` e
+`dgVoodooWatermark = false`. Eles não vêm no Portkey porque o dgVoodoo2 não é
+código aberto. Guarde a pasta do HP2 já pronta junto com os outros jogos.
 
 ## 3. Toda semana
 

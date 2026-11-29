@@ -1107,7 +1107,7 @@ enum GameRecommendations {
     /// Portkey (this fork): the games it is made for, each recognised by its own
     /// program wherever its folder was copied. They are kept apart from Madeira's
     /// lists so that merging Madeira's changes touches as little as possible.
-    static let portkeyGames = [harryPotterPoA, harryPotterGoF]
+    static let portkeyGames = [harryPotterPoA, harryPotterGoF, harryPotterCoS]
 
     /// Harry Potter and the Prisoner of Azkaban (PC, 2004): a 32-bit Unreal Engine 2
     /// game whose program is system\hppoa.exe, copied as a folder (no installer).
@@ -1151,6 +1151,25 @@ enum GameRecommendations {
         # Madeira's recommended settings for Harry Potter and the Goblet of Fire (Portkey; not tested yet).
         # Reset to Recommended, at the bottom of the game's settings, brings them back.
         env.MADEIRA_EC_HOOK_TRACE = 0
+        """,
+        fpsMode: 1)
+
+    /// Harry Potter and the Chamber of Secrets (PC, 2002, KnowWonder): a 32-bit
+    /// Unreal Engine 1 game, copied as its installed folder; its program is the
+    /// generic system\Game.exe, so only a Game.exe with HP2's hgame.u beside it is
+    /// this game. D3DDrv draws with DirectDraw 7 / Direct3D 7, which Wine draws
+    /// through wined3d and 32-bit OpenGL (not converted here), so the folder carries
+    /// dgVoodoo2's DDraw.dll and D3DImm.dll (Direct3D 7 on Direct3D 11, i.e. DXMT)
+    /// and its dgVoodoo.conf (OutputAPI d3d11_fl11_0, windowed, no watermark). They
+    /// are not bundled: dgVoodoo2 is freeware without an open licence, so the player
+    /// adds them (docs/PORTKEY-GUIA.md). Version 1: not tested on a device yet.
+    static let harryPotterCoS = GameRecommendation(
+        id: "hp2-chamber-of-secrets", title: "Harry Potter and the Chamber of Secrets", version: 1,
+        config: """
+        # Madeira's recommended settings for Harry Potter and the Chamber of Secrets (Portkey; not tested yet).
+        # Reset to Recommended, at the bottom of the game's settings, brings them back.
+        env.MADEIRA_EC_HOOK_TRACE = 0
+        env.WINEDLLOVERRIDES = ddraw=n,b
         """,
         fpsMode: 1)
 
@@ -1419,6 +1438,9 @@ enum GameRecommendations {
         case "gof_f.exe":
             // Portkey: Harry Potter and the Goblet of Fire's program.
             return harryPotterGoF
+        case "game.exe" where fileExists((path.lastIndex(of: "\\").map { String(path[..<$0]) } ?? "") + "\\hgame.u"):
+            // Portkey: Harry Potter and the Chamber of Secrets' generic Game.exe, known by HP2's hgame.u beside it.
+            return harryPotterCoS
         case "launcher.exe" where Array(parts.dropLast().suffix(2)) == ["rockstar games", "launcher"]:
             // The Rockstar Games Launcher outside Steam; another publisher's Launcher.exe gets nothing here.
             return rockstarLauncher
