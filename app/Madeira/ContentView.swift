@@ -2570,6 +2570,8 @@ struct ContentView: View {
         var entry = entry
         let isNew = !library.entries.contains { $0.id == entry.id }
         if GameRecommendations.prepare(&entry, new: isNew) { library.save(entry) }
+        // Portkey: the files its recommendation places beside the program (PortkeyGameFiles.swift).
+        PortkeyGameFiles.place(for: entry)
         // A Steam game starts through Madeira Dock with its own launch profile (SteamGames.swift),
         // unless its Game details page chose "The game": then its own program starts below, like
         // any library game (SteamDirectStart).

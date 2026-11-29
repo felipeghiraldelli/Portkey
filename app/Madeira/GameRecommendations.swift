@@ -87,6 +87,10 @@ struct GameRecommendation: Equatable {
     /// (GameRecommendations.smallRAMDevice). nil: every device gets the same list.
     var smallRAMConfig: String? = nil
 
+    /// Portkey: a folder of the app bundle's portkey-game-files/ whose files are
+    /// placed beside the game's program before each start (PortkeyGameFiles.swift).
+    var gameFiles: String? = nil
+
     /// The config file's text as GameProfile stores it (one trailing newline): `config`,
     /// and on a device with less than 12 GB of RAM `smallRAMConfig` after it.
     var fileText: String {
@@ -1103,7 +1107,7 @@ enum GameRecommendations {
     /// Portkey (this fork): the games it is made for, each recognised by its own
     /// program wherever its folder was copied. They are kept apart from Madeira's
     /// lists so that merging Madeira's changes touches as little as possible.
-    static let portkeyGames = [harryPotterPoA]
+    static let portkeyGames = [harryPotterPoA, harryPotterGoF]
 
     /// Harry Potter and the Prisoner of Azkaban (PC, 2004): a 32-bit Unreal Engine 2
     /// game whose program is system\hppoa.exe, copied as a folder (no installer).
@@ -1119,17 +1123,34 @@ enum GameRecommendations {
     ///   ddraw.dll  cnc-ddraw 7.1 (FunkyFr3sh, MIT) with its [hppoa] section
     ///              renderer=gdi, hook=0: it only has to load; it loads opengl32
     ///              itself only for its OpenGL renderers
+    /// Version 3: the three files come with the app (gameFiles "hp3") instead of
+    /// being copied by hand; the list's lines are unchanged.
     /// The renderer stays [Engine.Engine] RenderDevice=D3DDrv.D3DRenderDevice in
     /// system\hppoa.ini; OpenGLDrv would bring opengl32 back. PixoDrv (Pixomatic,
     /// drawn by the CPU) remains the fallback. It ships its own Bink, OpenAL and
     /// msvcr70.dll. 60 FPS, as the game's movement was tuned on PCs of its time.
     static let harryPotterPoA = GameRecommendation(
-        id: "hp3-prisoner-of-azkaban", title: "Harry Potter and the Prisoner of Azkaban", version: 2,
+        id: "hp3-prisoner-of-azkaban", title: "Harry Potter and the Prisoner of Azkaban", version: 3,
         config: """
-        # Madeira's recommended settings for Harry Potter and the Prisoner of Azkaban (Portkey; not tested yet).
+        # Madeira's recommended settings for Harry Potter and the Prisoner of Azkaban (Portkey; tested on an M2 iPad Air).
         # Reset to Recommended, at the bottom of the game's settings, brings them back.
         env.MADEIRA_EC_HOOK_TRACE = 0
         env.WINEDLLOVERRIDES = d3d8,ddraw=n,b
+        """,
+        fpsMode: 1, gameFiles: "hp3")
+
+    /// Harry Potter and the Goblet of Fire (PC, 2005, EA UK): a 32-bit Direct3D 9
+    /// game whose program is gof_f.exe in the folder's root, copied as a folder (no
+    /// installer). It imports d3d9.dll directly (DXMT, the device-tested 32-bit route)
+    /// and links D3DX statically, so it needs no game-local DLLs; dinput8, dsound and
+    /// its own MSVCR71.DLL besides. GofControls.exe is its controller set-up tool.
+    /// Version 1: not tested on a device yet; 60 FPS.
+    static let harryPotterGoF = GameRecommendation(
+        id: "hp4-goblet-of-fire", title: "Harry Potter and the Goblet of Fire", version: 1,
+        config: """
+        # Madeira's recommended settings for Harry Potter and the Goblet of Fire (Portkey; not tested yet).
+        # Reset to Recommended, at the bottom of the game's settings, brings them back.
+        env.MADEIRA_EC_HOOK_TRACE = 0
         """,
         fpsMode: 1)
 
@@ -1395,6 +1416,9 @@ enum GameRecommendations {
         case "hppoa.exe":
             // Portkey: Harry Potter and the Prisoner of Azkaban's program.
             return harryPotterPoA
+        case "gof_f.exe":
+            // Portkey: Harry Potter and the Goblet of Fire's program.
+            return harryPotterGoF
         case "launcher.exe" where Array(parts.dropLast().suffix(2)) == ["rockstar games", "launcher"]:
             // The Rockstar Games Launcher outside Steam; another publisher's Launcher.exe gets nothing here.
             return rockstarLauncher

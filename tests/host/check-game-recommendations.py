@@ -76,7 +76,7 @@ MERGED = {'msfs-2024', 'counter-strike-2', 'breakneck', 'spelunky-2', 'albion-on
           'final-fantasy-tactics-ivalice-chronicles', 'jetboard-joust', 'dead-as-disco', 'tung', 'sekiro-shadows-die-twice', 'stardew-valley',
           'glyphica-typing-survival', 'the-adventures-of-elliot', 'the-escapists-2', 'garrys-mod', 'persona-3-reload'}
 # Portkey's own games (GameRecommendations.portkeyGames): the standard list plus switches.
-PORTKEY = {'hp3-prisoner-of-azkaban'}
+PORTKEY = {'hp3-prisoner-of-azkaban', 'hp4-goblet-of-fire'}
 assert set(presets) == {'rdr2-steam', 'rdr2-other', 'gta5e-steam', 'gta5e-other', 'gta5l-steam', 'gta5l-other', 'gta4-steam',
                         'ghost-of-tsushima', 'god-of-war', 'horizon-zero-dawn', 'horizon-forbidden-west', 'ratchet-clank-rift-apart',
                         'crysis-remastered', 'crysis-2-remastered', 'crysis-3-remastered', 'rockstar-launcher', 'rockstar-launcher-setup',
@@ -690,7 +690,10 @@ check(id(#"C:\Games\Some Game\Launcher.exe"#) == "none", "another program called
 // Portkey: Harry Potter and the Prisoner of Azkaban, a folder copied anywhere.
 check(id(#"C:\Games\Harry Potter 3\Game Files\system\hppoa.exe"#) == "hp3-prisoner-of-azkaban"
       && id(#"D:\HPPOA\SYSTEM\HPPOA.EXE"#) == "hp3-prisoner-of-azkaban", "the Prisoner of Azkaban's program, any folder, any case")
-check(R.harryPotterPoA.fpsMode == 1 && R.portkeyGames.map(\.id) == ["hp3-prisoner-of-azkaban"], "Portkey's games")
+check(R.harryPotterPoA.fpsMode == 1 && R.harryPotterPoA.gameFiles == "hp3" && R.harryPotterGoF.gameFiles == nil
+      && R.portkeyGames.map(\.id) == ["hp3-prisoner-of-azkaban", "hp4-goblet-of-fire"], "Portkey's games")
+check(id(#"C:\Games\Goblet of Fire\Game Files\gof_f.exe"#) == "hp4-goblet-of-fire"
+      && id(#"C:\Games\Goblet of Fire\Game Files\GofControls.exe"#) == "none", "the Goblet of Fire's program; its controller tool has no list of its own")
 check(id(#"C:\users\a\Downloads\Rockstar-Games-Launcher.exe"#) == "rockstar-launcher-setup", "the launcher's installer")
 check(id(rdr2, 1174180) == "rdr2-steam", "RDR2 by its App ID")
 check(id(rdr2) == "rdr2-steam", "RDR2 by its Steam folder")
