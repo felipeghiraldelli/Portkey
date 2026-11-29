@@ -1107,21 +1107,29 @@ enum GameRecommendations {
 
     /// Harry Potter and the Prisoner of Azkaban (PC, 2004): a 32-bit Unreal Engine 2
     /// game whose program is system\hppoa.exe, copied as a folder (no installer).
-    /// Its renderer is chosen in system\hppoa.ini (made from Default.ini on the first
-    /// start), [Engine.Engine] RenderDevice:
-    ///   D3DDrv.D3DRenderDevice       Direct3D 8 (the default): Wine's d3d8 on
-    ///                                wined3d, which draws through OpenGL (Zink on
-    ///                                MoltenVK); see docs/BUILDING.md, step 6b
-    ///   OpenGLDrv.OpenGLRenderDevice the game's own OpenGL renderer, same OpenGL path
-    ///   PixoDrv.PixoRenderDevice     Pixomatic, drawn by the CPU (the fallback)
-    /// It ships its own Bink, OpenAL and msvcr70.dll. Version 1: not tested on a
-    /// device yet; 60 FPS, as the game's movement was tuned on PCs of its time.
+    /// hppoa.exe imports d3d8.dll and ddraw.dll. Wine's both draw through wined3d,
+    /// which imports opengl32.dll, and the 32-bit opengl32 unix side is not converted
+    /// for the WoW64 guest window: its wow64_thread_attach reads the 32-bit TEB at the
+    /// guest address (get_teb64's ULongToPtr, not ios_wow_host_ptr) and faults, so
+    /// "opengl32.dll" fails to initialise and the game stops with c0000142 before its
+    /// first frame (device log, 2026-11-28, build 46195170816). Version 2 keeps OpenGL
+    /// out of the process: game-local native DLLs in system\, loaded before Wine's:
+    ///   d3d8.dll   d3d8to9 (crosire, BSD-2-Clause): Direct3D 8 on Direct3D 9, i.e.
+    ///              DXMT, the 32-bit route that is device-tested
+    ///   ddraw.dll  cnc-ddraw 7.1 (FunkyFr3sh, MIT) with its [hppoa] section
+    ///              renderer=gdi, hook=0: it only has to load; it loads opengl32
+    ///              itself only for its OpenGL renderers
+    /// The renderer stays [Engine.Engine] RenderDevice=D3DDrv.D3DRenderDevice in
+    /// system\hppoa.ini; OpenGLDrv would bring opengl32 back. PixoDrv (Pixomatic,
+    /// drawn by the CPU) remains the fallback. It ships its own Bink, OpenAL and
+    /// msvcr70.dll. 60 FPS, as the game's movement was tuned on PCs of its time.
     static let harryPotterPoA = GameRecommendation(
-        id: "hp3-prisoner-of-azkaban", title: "Harry Potter and the Prisoner of Azkaban", version: 1,
+        id: "hp3-prisoner-of-azkaban", title: "Harry Potter and the Prisoner of Azkaban", version: 2,
         config: """
         # Madeira's recommended settings for Harry Potter and the Prisoner of Azkaban (Portkey; not tested yet).
         # Reset to Recommended, at the bottom of the game's settings, brings them back.
         env.MADEIRA_EC_HOOK_TRACE = 0
+        env.WINEDLLOVERRIDES = d3d8,ddraw=n,b
         """,
         fpsMode: 1)
 
